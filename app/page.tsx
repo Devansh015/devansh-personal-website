@@ -14,7 +14,7 @@ export default function Portfolio() {
   const [showViewIncrement, setShowViewIncrement] = useState(false)
   const [animateViewIncrement, setAnimateViewIncrement] = useState(false)
   const aboutLines = [
-    "Third-year Computer Science student at Wilfrid Laurier University.",
+    "Fourth-year Computer Science student at Wilfrid Laurier University.",
     "Currently a Research Assistant at the University of California Merced.",
     "Interested in full-stack engineering, and AI/ML development",
     "In my freetime I enjoy the gym, basketball, watching new movies, and trying new food spots."
