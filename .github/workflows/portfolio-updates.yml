@@ -1,0 +1,50 @@
+name: Daily portfolio updates
+
+on:
+  schedule:
+    - cron: '0 10 * * *'
+      timezone: America/Toronto
+  # Manual runs validate the setup only and cannot publish an early update.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: daily-portfolio-updates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'Devansh015/devansh-personal-website' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Verify daily scheduling and failure handling
+        run: python3 -B -m unittest discover -s .github/portfolio-updates -p 'test_*.py' -v
+      - name: Inspect completion record
+        run: python3 -B .github/portfolio-updates/run.py status
+      - name: Validate current website without publishing changes
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Apply, build, commit, and push exactly one due update
+        if: github.event_name == 'schedule'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 -B .github/portfolio-updates/run.py run
