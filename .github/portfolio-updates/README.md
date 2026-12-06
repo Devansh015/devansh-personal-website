@@ -1,15 +1,15 @@
 # Four daily portfolio updates
 
-Runs on `main` at 10:00 AM in `America/Toronto`, beginning December 7, 2026.
+Runs on `main` at 12:00 PM (noon) in `America/Toronto`, beginning December 6, 2026.
 GitHub Actions may start scheduled runs late during platform congestion:
 https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
 
 | Earliest date | Update |
 | --- | --- |
-| December 7, 2026 | Change current third-year student bios to fourth-year student bios. |
-| December 8, 2026 | Set the current role to Cloud and DevOps Engineer Intern at TD and align TD titles. Preserve past research experience. |
-| December 9, 2026 | Publish the provided resume and fix the outdated experience-page resume link. |
-| December 10, 2026 | Remove the Interstellar UI, component, timers, styles, documentation, and unused images. Preserve the dark-theme starfield. |
+| December 6, 2026 | Change current third-year student bios to fourth-year student bios. |
+| December 7, 2026 | Set the current role to Cloud and DevOps Engineer Intern at TD and align TD titles. Preserve past research experience. |
+| December 8, 2026 | Publish the provided resume and fix the outdated experience-page resume link. |
+| December 9, 2026 | Remove the Interstellar UI, component, timers, styles, documentation, and unused images. Preserve the dark-theme starfield. |
 
 `resume.pdf` is the supplied input, stored outside `public` until Day 3. Its
 SHA-256 checksum is recorded in `state.json`; the PDF is published unchanged.
@@ -27,9 +27,11 @@ itself through the GitHub API. If disabling fails, later runs retry disabling
 without making website changes. The workflow token needs `contents: write` and
 `actions: write`; no personal token or local computer is needed.
 
-Manual **Run workflow** runs validate the tests and current website build only.
-They cannot apply updates or bypass the date guard. Inspect `state.json` and
-its Git history for completed tasks and the corresponding build run links.
+Manual **Run workflow** runs validate the tests and current website build by
+default. Select **Apply the next due update** to start a due update manually;
+this still enforces the start date, noon cutoff, order, and one-update-per-day
+limit. Inspect `state.json` and its Git history for completed tasks and the
+corresponding build run links.
 
 The scripts fail if expected content has changed, rather than guessing at a
 new edit. To pause the schedule, disable **Daily portfolio updates** in Actions.

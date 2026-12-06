@@ -18,33 +18,33 @@ def at(value):
 
 class CalendarTests(unittest.TestCase):
     def setUp(self):
-        self.state = {"timezone": "America/Toronto", "first_date": "2026-12-07", "completed": []}
+        self.state = {"timezone": "America/Toronto", "first_date": "2026-12-06", "scheduled_hour": 12, "completed": []}
 
-    def test_no_early_update_and_next_day_at_ten(self):
-        for moment in ["2026-12-06T16:00:00-05:00", "2026-12-07T09:59:59-05:00"]:
+    def test_no_early_update_and_today_at_noon(self):
+        for moment in ["2026-12-05T16:00:00-05:00", "2026-12-06T11:59:59-05:00"]:
             self.assertIsNone(updates.due_day(self.state, at(moment)))
-        self.assertEqual(updates.due_day(self.state, at("2026-12-07T10:00:00-05:00")), 1)
+        self.assertEqual(updates.due_day(self.state, at("2026-12-06T12:00:00-05:00")), 1)
 
     def test_same_day_retry_cannot_advance_and_utc_is_converted(self):
-        self.state["completed"] = [{"day": 1, "eastern_date": "2026-12-07"}]
-        self.assertIsNone(updates.due_day(self.state, at("2026-12-08T02:00:00+00:00")))
-        self.assertEqual(updates.due_day(self.state, at("2026-12-08T15:00:00+00:00")), 2)
+        self.state["completed"] = [{"day": 1, "eastern_date": "2026-12-06"}]
+        self.assertIsNone(updates.due_day(self.state, at("2026-12-07T02:00:00+00:00")))
+        self.assertEqual(updates.due_day(self.state, at("2026-12-07T17:00:00+00:00")), 2)
 
     def test_failed_days_do_not_skip_tasks(self):
-        self.assertEqual(updates.due_day(self.state, at("2026-12-10T10:00:00-05:00")), 1)
+        self.assertEqual(updates.due_day(self.state, at("2026-12-10T12:00:00-05:00")), 1)
         self.state["completed"] = [{"day": 1, "eastern_date": "2026-12-10"}]
         self.assertIsNone(updates.due_day(self.state, at("2026-12-10T12:00:00-05:00")))
-        self.assertEqual(updates.due_day(self.state, at("2026-12-11T10:00:00-05:00")), 2)
+        self.assertEqual(updates.due_day(self.state, at("2026-12-11T12:00:00-05:00")), 2)
 
     def test_eastern_daylight_saving_time(self):
-        self.assertIsNone(updates.due_day(self.state, at("2027-07-01T13:59:59+00:00")))
-        self.assertEqual(updates.due_day(self.state, at("2027-07-01T14:00:00+00:00")), 1)
+        self.assertIsNone(updates.due_day(self.state, at("2027-07-01T15:59:59+00:00")))
+        self.assertEqual(updates.due_day(self.state, at("2027-07-01T16:00:00+00:00")), 1)
 
     def test_all_done_and_naive_clocks(self):
         self.state["completed"] = [{"day": n} for n in range(1, 5)]
-        self.assertIsNone(updates.due_day(self.state, at("2026-12-11T10:00:00-05:00")))
+        self.assertIsNone(updates.due_day(self.state, at("2026-12-11T12:00:00-05:00")))
         with self.assertRaises(ValueError):
-            updates.due_day(self.state, datetime(2026, 12, 7, 10))
+            updates.due_day(self.state, datetime(2026, 12, 6, 12))
 
 
 class TransactionTests(unittest.TestCase):
@@ -115,7 +115,7 @@ class TransactionTests(unittest.TestCase):
         original_resume = (self.root / "public/Devansh_JainResume.pdf").read_bytes()
         with patch.object(updates, "command", side_effect=self.fake_npm), patch.object(updates, "disable_workflow") as disable:
             for day in range(1, 5):
-                moment = at(f"2026-12-{day + 6:02d}T10:00:00-05:00")
+                moment = at(f"2026-12-{day + 5:02d}T12:00:00-05:00")
                 updates.run(self.root, clock=lambda: moment)
                 self.assertEqual(len(self.remote_state()["completed"]), day)
                 head = self.git("rev-parse", "HEAD")
@@ -149,7 +149,7 @@ class TransactionTests(unittest.TestCase):
             return self.fake_npm(*args, **kwargs)
         with patch.object(updates, "command", side_effect=fail_build):
             with self.assertRaises(subprocess.CalledProcessError):
-                updates.run(self.root, clock=lambda: at("2026-12-07T10:00:00-05:00"))
+                updates.run(self.root, clock=lambda: at("2026-12-06T12:00:00-05:00"))
         self.assertEqual(self.git("rev-parse", "HEAD"), self.initial)
         self.assertEqual(self.remote_state()["completed"], [])
 
@@ -160,13 +160,13 @@ class TransactionTests(unittest.TestCase):
             return self.fake_npm(*args, **kwargs)
         with patch.object(updates, "command", side_effect=fail_push):
             with self.assertRaises(subprocess.CalledProcessError):
-                updates.run(self.root, clock=lambda: at("2026-12-07T10:00:00-05:00"))
+                updates.run(self.root, clock=lambda: at("2026-12-06T12:00:00-05:00"))
         self.assertEqual(self.remote_state()["completed"], [])
 
     def test_uncommitted_work_is_preserved(self):
         (self.root / "README.md").write_text("Work in progress\n")
         with self.assertRaisesRegex(ValueError, "clean checkout"):
-            updates.run(self.root, clock=lambda: at("2026-12-07T10:00:00-05:00"))
+            updates.run(self.root, clock=lambda: at("2026-12-06T12:00:00-05:00"))
         self.assertEqual((self.root / "README.md").read_text(), "Work in progress\n")
 
 

@@ -33,6 +33,8 @@ def load_state(root):
     state = json.loads((root / STATE_PATH).read_text())
     if state["schema_version"] != 1 or state["timezone"] != "America/Toronto":
         raise ValueError("Unexpected schedule configuration")
+    if not isinstance(state["scheduled_hour"], int) or not 0 <= state["scheduled_hour"] <= 23:
+        raise ValueError("The scheduled hour must be between 0 and 23")
     records = state["completed"]
     if [r["day"] for r in records] != list(range(1, len(records) + 1)) or len(records) > 4:
         raise ValueError("Completion records must contain consecutive days 1 through 4")
@@ -52,7 +54,7 @@ def due_day(state, now):
         return None
     day = len(completed) + 1
     earliest = date.fromisoformat(state["first_date"]) + timedelta(days=day - 1)
-    if local.date() < earliest or local.time() < time(10):
+    if local.date() < earliest or local.time() < time(state["scheduled_hour"]):
         return None
     if completed and local.date() <= date.fromisoformat(completed[-1]["eastern_date"]):
         return None
@@ -225,6 +227,7 @@ if __name__ == "__main__":
         current = load_state(ROOT)
         print(json.dumps({"completed": current["completed"],
                           "first_date": current["first_date"],
+                          "scheduled_hour": current["scheduled_hour"],
                           "timezone": current["timezone"],
                           "due_day": due_day(current, datetime.now(ZoneInfo(current["timezone"])))}, indent=2))
     else:

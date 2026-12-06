@@ -2,10 +2,16 @@ name: Daily portfolio updates
 
 on:
   schedule:
-    - cron: '0 10 * * *'
+    - cron: '0 12 * * *'
       timezone: America/Toronto
-  # Manual runs validate the setup only and cannot publish an early update.
+  # Manual updates still obey the start date, noon cutoff, and completion record.
   workflow_dispatch:
+    inputs:
+      apply_due_update:
+        description: Apply the next due update (otherwise validate only)
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -38,12 +44,12 @@ jobs:
       - name: Inspect completion record
         run: python3 -B .github/portfolio-updates/run.py status
       - name: Validate current website without publishing changes
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && !inputs.apply_due_update
         run: |
           npm ci --no-audit --no-fund
           npm run build
       - name: Apply, build, commit, and push exactly one due update
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.apply_due_update
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
