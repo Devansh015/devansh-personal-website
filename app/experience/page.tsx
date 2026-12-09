@@ -85,7 +85,7 @@ export default function ExperiencePage() {
   const experiences = useMemo(() => [
     {
       company: "TD Bank",
-      position: "DevOps Engineer Intern",
+      position: "Cloud and DevOps Engineer Intern",
       duration: "September 2026 - December 2026",
       logo: "/td-bank-logo.png",
       description: [],

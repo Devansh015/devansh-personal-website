@@ -15,7 +15,7 @@ export default function Portfolio() {
   const [animateViewIncrement, setAnimateViewIncrement] = useState(false)
   const aboutLines = [
     "Fourth-year Computer Science student at Wilfrid Laurier University.",
-    "Currently a Research Assistant at the University of California Merced.",
+    "Currently a Cloud and DevOps Engineer Intern at TD.",
     "Interested in full-stack engineering, and AI/ML development",
     "In my freetime I enjoy the gym, basketball, watching new movies, and trying new food spots."
   ]
@@ -149,7 +149,7 @@ export default function Portfolio() {
           </h3>
           <div className="space-y-3">
             {[
-              { company: "TD Bank", role: "DevOps Engineer Intern", date: "Sep 2026 – Dec 2026", img: "/td-bank-logo.png" },
+              { company: "TD Bank", role: "Cloud and DevOps Engineer Intern", date: "Sep 2026 – Dec 2026", img: "/td-bank-logo.png" },
               { company: "University of California Merced", role: "Research Assistant", date: "May 2026 – Aug 2026", img: "/UC_Merced_Seal.png" },
               { company: "Jain Consultants", role: "Software Engineering Intern", date: "May 2025 – Aug 2025", img: "/image1.png" },
               { company: "OneDrug", role: "Software Engineering Intern", date: "May 2024 – Aug 2024", img: "/OneDrug-Photoroom.png" },
