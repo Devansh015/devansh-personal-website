@@ -149,7 +149,7 @@ export default function Portfolio() {
           </h3>
           <div className="space-y-3">
             {[
-              { company: "TD Bank", role: "Cloud and DevOps Engineer Intern", date: "Sep 2026 – Dec 2026", img: "/td-bank-logo.png" },
+              { company: "TD Bank", role: "Cloud and DevOps Engineer Intern", date: "Sep 2026 – Present", img: "/td-bank-logo.png" },
               { company: "University of California Merced", role: "Research Assistant", date: "May 2026 – Aug 2026", img: "/UC_Merced_Seal.png" },
               { company: "Jain Consultants", role: "Software Engineering Intern", date: "May 2025 – Aug 2025", img: "/image1.png" },
               { company: "OneDrug", role: "Software Engineering Intern", date: "May 2024 – Aug 2024", img: "/OneDrug-Photoroom.png" },

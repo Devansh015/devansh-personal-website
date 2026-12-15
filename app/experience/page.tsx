@@ -86,7 +86,7 @@ export default function ExperiencePage() {
     {
       company: "TD Bank",
       position: "Cloud and DevOps Engineer Intern",
-      duration: "September 2026 - December 2026",
+      duration: "September 2026 - Present",
       logo: "/td-bank-logo.png",
       description: [],
       technologies: []
