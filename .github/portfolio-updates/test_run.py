@@ -36,7 +36,21 @@ class CalendarTests(unittest.TestCase):
         self.assertIsNone(updates.due_day(self.state, at("2026-12-10T12:00:00-05:00")))
         self.assertEqual(updates.due_day(self.state, at("2026-12-11T12:00:00-05:00")), 2)
 
+    def test_delayed_scheduled_run_can_apply_an_overdue_task_before_noon(self):
+        # Replay the ledger and actual starts of the silently skipped runs.
+        self.state["completed"] = [
+            {"day": 1, "eastern_date": "2026-12-06"},
+            {"day": 2, "eastern_date": "2026-12-08"},
+        ]
+        for moment in ["2026-12-10T06:44:17+00:00", "2026-12-15T13:15:45+00:00"]:
+            with self.subTest(moment=moment):
+                self.assertEqual(updates.due_day(self.state, at(moment)), 3)
+        self.state["completed"].append({"day": 3, "eastern_date": "2026-12-15"})
+        self.assertIsNone(updates.due_day(self.state, at("2026-12-15T20:30:00+00:00")))
+        self.assertEqual(updates.due_day(self.state, at("2026-12-16T06:00:00+00:00")), 4)
+
     def test_eastern_daylight_saving_time(self):
+        self.state["first_date"] = "2027-07-01"
         self.assertIsNone(updates.due_day(self.state, at("2027-07-01T15:59:59+00:00")))
         self.assertEqual(updates.due_day(self.state, at("2027-07-01T16:00:00+00:00")), 1)
 

@@ -22,6 +22,12 @@ counts, so failed builds or pushes never advance the remote schedule. A later
 run retries the unfinished task, with at most one completed task per Eastern
 calendar day. Failed days shift later tasks; they are never combined.
 
+Each task becomes eligible at noon Eastern on its original earliest date.
+After that instant it stays eligible, including when a delayed scheduled run
+starts before noon on a later date. The current day's clock does not reset an
+overdue task's eligibility. The completion record still prevents applying two
+updates on the same Eastern calendar day.
+
 After all four commits are verified on the remote branch, the workflow disables
 itself through the GitHub API. If disabling fails, later runs retry disabling
 without making website changes. The workflow token needs `contents: write` and
@@ -29,7 +35,7 @@ without making website changes. The workflow token needs `contents: write` and
 
 Manual **Run workflow** runs validate the tests and current website build by
 default. Select **Apply the next due update** to start a due update manually;
-this still enforces the start date, noon cutoff, order, and one-update-per-day
+this still enforces each task's original due time, order, and one-update-per-day
 limit. Inspect `state.json` and its Git history for completed tasks and the
 corresponding build run links.
 

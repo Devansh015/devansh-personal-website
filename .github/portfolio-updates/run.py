@@ -54,7 +54,10 @@ def due_day(state, now):
         return None
     day = len(completed) + 1
     earliest = date.fromisoformat(state["first_date"]) + timedelta(days=day - 1)
-    if local.date() < earliest or local.time() < time(state["scheduled_hour"]):
+    # Compare the full due instant. A run delayed past midnight must not be
+    # discarded just because it is before noon on its eventual execution date.
+    earliest_at = datetime.combine(earliest, time(state["scheduled_hour"]), tzinfo=local.tzinfo)
+    if local < earliest_at:
         return None
     if completed and local.date() <= date.fromisoformat(completed[-1]["eastern_date"]):
         return None

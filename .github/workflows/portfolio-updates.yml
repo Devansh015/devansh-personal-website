@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '0 12 * * *'
       timezone: America/Toronto
-  # Manual updates still obey the start date, noon cutoff, and completion record.
+  # Manual updates obey each task's original due time and the completion record.
   workflow_dispatch:
     inputs:
       apply_due_update:
