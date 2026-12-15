@@ -29,6 +29,19 @@
         "app/page.tsx"
       ],
       "run_url": "https://github.com/Devansh015/devansh-personal-website/actions/runs/48213176448"
+    },
+    {
+      "day": 3,
+      "task": "content: replace resume PDF and fix all resume links",
+      "eastern_date": "2026-12-15",
+      "validated_at": "2026-12-15T15:23:50.575067-05:00",
+      "base_commit": "f5ef3737e3bc3c076dfadea3ad3bb3af30e9e452",
+      "build": "npm run build passed",
+      "files": [
+        "app/experience/page.tsx",
+        "public/Devansh_JainResume.pdf"
+      ],
+      "run_url": "https://github.com/Devansh015/devansh-personal-website/actions/runs/49638808117"
     }
   ]
 }

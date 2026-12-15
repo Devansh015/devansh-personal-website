@@ -185,7 +185,7 @@ export default function ExperiencePage() {
             </p>
             <div className="space-x-4">
               <Link 
-                href="/2025Resume.pdf" 
+                href="/Devansh_JainResume.pdf" 
                 className={`inline-block px-6 py-2 rounded-lg border transition-colors ${
                   theme === "dark" 
                     ? "border-gray-700 hover:border-gray-600 hover:bg-gray-800/50" 
