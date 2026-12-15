@@ -30,14 +30,27 @@ updates on the same Eastern calendar day.
 
 After all four commits are verified on the remote branch, the workflow disables
 itself through the GitHub API. If disabling fails, later runs retry disabling
-without making website changes. The workflow token needs `contents: write` and
-`actions: write`; no personal token or local computer is needed.
+without making website changes. No local computer is needed.
+
+Commits use **Devansh Jain <devansh_jain@outlook.com>** and pushes authenticate
+as **Devansh015** through the encrypted `PORTFOLIO_PUSH_TOKEN` repository
+secret. The workflow verifies the account and performs a dry-run push before
+making website changes. A missing or wrong-account secret fails the run
+instead of falling back to the bot. The built-in workflow token has
+`contents: read` and `actions: write` and is used to disable the workflow after
+the final successful push.
 
 Manual **Run workflow** runs validate the tests and current website build by
 default. Select **Apply the next due update** to start a due update manually;
 this still enforces each task's original due time, order, and one-update-per-day
 limit. Inspect `state.json` and its Git history for completed tasks and the
 corresponding build run links.
+
+Select **Update TD experience to September 2026 - Present** for the separately
+requested TD date correction. It changes the homepage and experience page,
+builds the website, pushes the edit, and verifies that GitHub maps both the
+author and committer to `Devansh015`. It does not advance the daily completion
+record. The two manual modes cannot be combined.
 
 The scripts fail if expected content has changed, rather than guessing at a
 new edit. To pause the schedule, disable **Daily portfolio updates** in Actions.

@@ -12,9 +12,14 @@ on:
         type: boolean
         required: false
         default: false
+      update_td_end_date:
+        description: Update TD experience to September 2026 - Present
+        type: boolean
+        required: false
+        default: false
 
 permissions:
-  contents: write
+  contents: read
   actions: write
 
 concurrency:
@@ -31,10 +36,37 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
       GH_TOKEN: ${{ github.token }}
     steps:
+      - name: Reject conflicting manual run modes
+        if: inputs.apply_due_update && inputs.update_td_end_date
+        run: |
+          echo '::error::Choose either a daily update or the TD date edit, not both.'
+          exit 1
+      - name: Verify the push credential belongs to Devansh015
+        env:
+          GH_TOKEN: ${{ secrets.PORTFOLIO_PUSH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo '::error::PORTFOLIO_PUSH_TOKEN is required to push from Devansh015.'
+            exit 1
+          fi
+          account=$(gh api user --jq .login)
+          if [ "$account" != 'Devansh015' ]; then
+            echo '::error::The configured push credential does not belong to Devansh015.'
+            exit 1
+          fi
+          echo "Push account verified: $account"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           fetch-depth: 0
+          token: ${{ secrets.PORTFOLIO_PUSH_TOKEN }}
+      - name: Configure commit authorship and verify push access
+        run: |
+          git config user.name 'Devansh Jain'
+          git config user.email 'devansh_jain@outlook.com'
+          git var GIT_AUTHOR_IDENT
+          git var GIT_COMMITTER_IDENT
+          git push --dry-run origin HEAD:main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
@@ -43,14 +75,38 @@ jobs:
         run: python3 -B -m unittest discover -s .github/portfolio-updates -p 'test_*.py' -v
       - name: Inspect completion record
         run: python3 -B .github/portfolio-updates/run.py status
-      - name: Validate current website without publishing changes
+      - name: Update TD experience end date to Present
+        if: github.event_name == 'workflow_dispatch' && inputs.update_td_end_date
+        run: |
+          git pull --ff-only origin main
+          python3 -B - <<'PY'
+          from pathlib import Path
+          replacements = [
+              ('app/page.tsx', 'date: "Sep 2026 – Dec 2026"', 'date: "Sep 2026 – Present"'),
+              ('app/experience/page.tsx', 'duration: "September 2026 - December 2026"', 'duration: "September 2026 - Present"'),
+          ]
+          for filename, old, new in replacements:
+              path = Path(filename)
+              text = path.read_text()
+              if text.count(old) != 1:
+                  raise ValueError(f'Expected exactly one TD date range in {filename}')
+              path.write_text(text.replace(old, new, 1))
+          PY
+      - name: Build website for manual run
         if: github.event_name == 'workflow_dispatch' && !inputs.apply_due_update
         run: |
           npm ci --no-audit --no-fund
           npm run build
+      - name: Push TD date edit under Devansh015 and verify attribution
+        if: github.event_name == 'workflow_dispatch' && inputs.update_td_end_date
+        run: |
+          git add -- app/page.tsx app/experience/page.tsx
+          git commit -m 'content: mark TD internship as September 2026 to present'
+          git push origin HEAD:main
+          commit_sha=$(git rev-parse HEAD)
+          gh api "repos/$GITHUB_REPOSITORY/commits/$commit_sha" --jq '{commit: .sha, author: .author.login, committer: .committer.login, url: .html_url}'
+          gh api "repos/$GITHUB_REPOSITORY/commits/$commit_sha" --jq '.author.login == "Devansh015" and .committer.login == "Devansh015"' | python3 -c 'import sys; assert sys.stdin.read().strip() == "true", "GitHub did not attribute the commit to Devansh015"'
       - name: Apply, build, commit, and push exactly one due update
         if: github.event_name == 'schedule' || inputs.apply_due_update
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python3 -B .github/portfolio-updates/run.py run
